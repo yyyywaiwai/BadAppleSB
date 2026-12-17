@@ -19,30 +19,34 @@ iOS / iPadOSのホーム画面にあるアプリアイコンをドットに見�
 
 従来の`SBIconController`ベースの構成に加え、27.0.1のように`SBHomeScreenController`へ移行した構成や、`SBHIconImageCache`のアイコン取得API変更・別ウィンドウの`SBFloatingDockWindow`構成にも対応しています。
 
-ソースとなる動画ファイルと、変換後のバイナリおよび音声ファイルはリポジトリに含めていません。ビルドする前に、利用者側で用意した動画ファイルからアセットを生成してください。
+ソースとなる動画ファイルはリポジトリに含めていませんが、動画から変換したバイナリと音声ファイルは含めているため、そのままビルドできます。
 
 ## ビルドとインストール
 
-ビルドにはTheos環境、Python 3、`ffmpeg`が必要です。環境変数`THEOS`が未設定のときは`Makefile`の設定により`~/theos`を参照します。
+ビルドにはTheos環境とPython 3が必要です。アセットを動画から作り直すときは`ffmpeg`も必要です。環境変数`THEOS`が未設定のときは`Makefile`の設定により`~/theos`を参照します。
 
-最初にリポジトリ直下へ動画ファイル（`.webm`、`.mp4`、`.mkv`、`.mov`）を置くか、パスを指定して変換スクリプトを実行してください。実行すると、`layout/Library/Application Support/BadAppleSB/`配下へ`72x54`グリッド・`30fps`のフレームデータ`badapple.bin`とAAC音声ファイル`badapple.m4a`が生成されます。
+`arm64e`には[iOS 14以降のABIに対応したツールチェーン](https://theos.dev/docs/arm64e-deployment)を使ってください。旧ABI（`arm64e.old`）でビルドすると、SpringBoardが起動時にクラッシュすることがあります。0.1.1以降は`make package`でdylibを検査し、旧ABIを検出するとパッケージの作成を中止します。
+
+アセットを作り直すときは、リポジトリ直下へ動画ファイル（`.webm`、`.mp4`、`.mkv`、`.mov`）を置くか、パスを指定して変換スクリプトを実行してください。実行すると、`layout/Library/Application Support/BadAppleSB/`配下へ`72x54`グリッド・`30fps`のフレームデータ`badapple.bin`とAAC音声ファイル`badapple.m4a`が生成されます。
 
 ```bash
 python3 scripts/generate_assets.py --input /path/to/video.webm
 ```
 
-続いて、rootless向けの`.deb`パッケージ（`arm64` / `arm64e`）をビルドしてください。
+rootless向けの`.deb`パッケージ（`arm64` / `arm64e`）は、次のコマンドでビルドします。
 
 ```bash
 make clean package FINALPACKAGE=1
 ```
 
-ビルドが終わったら、`packages/`に出力された`com.yyyywaiwai.badapplesb_0.1.0_iphoneos-arm64.deb`を端末へ転送してインストールし、SpringBoardを再読み込みしてください。
+ビルドが終わったら、`packages/`に出力された`com.yyyywaiwai.badapplesb_0.1.1_iphoneos-arm64.deb`を端末へ転送してインストールし、SpringBoardを再読み込みしてください。
 
 ```bash
-dpkg -i com.yyyywaiwai.badapplesb_0.1.0_iphoneos-arm64.deb
+dpkg -i com.yyyywaiwai.badapplesb_0.1.1_iphoneos-arm64.deb
 sbreload
 ```
+
+`v<バージョン>`のタグをpushすると、GitHub Actionsがパッケージをビルドしてリリースに添付し、[yyyywaiwai Repo](https://repo.yyyywaiwai.com/)に公開します。SileoやZebraにこのソースを追加して、端末からインストールすることもできます。
 
 ## 使い方
 
@@ -54,11 +58,14 @@ sbreload
 
 | パス | 役割 |
 |---|---|
-| `.gitignore` | ビルド成果物・動画ファイル・生成アセットの除外設定 |
+| `.gitignore` | ビルド成果物と動画ファイルの除外設定 |
+| `.github/workflows/ci.yml` | GitHub Actionsでのビルドとリリースの設定 |
 | `Makefile` | Theosビルド設定（rootless・`arm64` / `arm64e`・iOS 17.0ターゲット） |
 | `control` | Debianパッケージのメタデータ定義 |
 | `BadAppleSB.plist` | フック対象（`com.apple.springboard`）のフィルタ定義 |
 | `scripts/generate_assets.py` | 動画から`badapple.bin`と`badapple.m4a`を生成するスクリプト |
+| `scripts/check_abi.py` | パッケージ作成前にdylibのABIを検査するスクリプト |
+| `layout/Library/Application Support/BadAppleSB/` | 動画から変換したフレームデータ`badapple.bin`と音声`badapple.m4a` |
 | `src/Tweak.x` | `SBHomeScreenViewController`、`SBIconController`（iOS 17系）、`SBHomeScreenController`（新世代Home画面）へのLogosフック |
 | `src/BadApplePrivate.h` | 使用するSpringBoard内部クラスのヘッダ宣言 |
 | `src/BadAppleController.h` / `.m` | 長押し判定、アセット読込、アイコン・Dock表示制御、音声再生とフレーム同期の制御 |

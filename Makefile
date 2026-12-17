@@ -15,3 +15,7 @@ BadAppleSB_FRAMEWORKS = UIKit Foundation QuartzCore AVFoundation AudioToolbox
 BadAppleSB_LIBRARIES = z
 
 include $(THEOS_MAKE_PATH)/tweak.mk
+
+# Check the linked slices, not just ARCHS: old toolchains also report "arm64e".
+before-package::
+	@python3 scripts/check_abi.py "$(THEOS_STAGING_DIR)/Library/MobileSubstrate/DynamicLibraries/BadAppleSB.dylib"

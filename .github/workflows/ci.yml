@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  # Build, and on a tag v<Version> release the .deb and publish it to
+  # https://repo.yyyywaiwai.com/ (yyyywaiwai/yyyywaiwai-jbrepo).
+  package:
+    uses: yyyywaiwai/yyyywaiwai-jbrepo/.github/workflows/theos-package.yml@main
+    permissions:
+      contents: write
+    secrets:
+      jbrepo-token: ${{ secrets.JBREPO_DISPATCH_TOKEN }}
