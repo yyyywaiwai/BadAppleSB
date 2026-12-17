@@ -21,6 +21,13 @@ iOS / iPadOSのホーム画面にあるアプリアイコンをドットに見�
 
 ソースとなる動画ファイルはリポジトリに含めていませんが、動画から変換したバイナリと音声ファイルは含めているため、そのままビルドできます。
 
+## インストール
+
+SileoかZebraにリポジトリ`https://repo.yyyywaiwai.com/`を追加し、そこからBadAppleSBをインストールしてください。以降の更新もパッケージマネージャーから受け取れます。
+
+- 端末で[repo.yyyywaiwai.com](https://repo.yyyywaiwai.com/)を開き、「Sileo に追加」をタップします。Zebraを使う場合は、右の▼から「Zebra に追加」を選びます。
+- または、SileoかZebraの「ソース」タブで「+」をタップし、`https://repo.yyyywaiwai.com/`を入力します。
+
 ## ビルドとインストール
 
 ビルドにはTheos環境とPython 3が必要です。アセットを動画から作り直すときは`ffmpeg`も必要です。環境変数`THEOS`が未設定のときは`Makefile`の設定により`~/theos`を参照します。
@@ -46,7 +53,7 @@ dpkg -i com.yyyywaiwai.badapplesb_0.1.1_iphoneos-arm64.deb
 sbreload
 ```
 
-`v<バージョン>`のタグをpushすると、GitHub Actionsがパッケージをビルドしてリリースに添付し、[yyyywaiwai Repo](https://repo.yyyywaiwai.com/)に公開します。SileoやZebraにこのソースを追加して、端末からインストールすることもできます。
+`v<バージョン>`のタグをpushすると、GitHub Actionsがパッケージをビルドしてリリースに添付し、[yyyywaiwai Repo](https://repo.yyyywaiwai.com/)に公開します。
 
 ## 使い方
 
